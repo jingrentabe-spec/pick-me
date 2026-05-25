@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PICK ME | 퍼스널 컬러 진단</title>
+  <link rel="stylesheet" href="styles.css?v=15">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="site-header">
+      <a class="brand" href="./index.html" aria-label="PICK ME 홈">
+        <img src="assets/logo.png" alt="PICK ME">
+      </a>
+    </header>
+
+    <main class="stage">
+      <section class="step-screen upload-screen" id="uploadStep" data-step="upload">
+        <div class="upload-card">
+          <p class="eyebrow">PICK ME COLOR STUDIO</p>
+          <h1>나에게 가장 잘 어울리는 컬러를 찾아보세요</h1>
+          <p class="intro">얼굴 사진 한 장으로 퍼스널컬러, 팔레트, 가상 드레이핑, 화장품 추천까지 한 번에 확인할 수 있어요.</p>
+
+          <label class="drop-zone" id="dropZone" for="photoInput">
+            <input id="photoInput" type="file" accept="image/*">
+            <img id="previewImage" alt="업로드한 사진 미리보기" hidden>
+            <span class="upload-icon" aria-hidden="true">+</span>
+            <strong>사진을 업로드하고 퍼스널컬러를 진단해보세요</strong>
+            <small>클릭하거나 이미지를 끌어다 놓으면 됩니다.</small>
+          </label>
+
+          <button class="primary-btn start-btn" id="startDiagnosisButton" type="button" disabled>
+            진단 시작하기
+          </button>
+          <p class="privacy-note">사진은 서버로 전송되지 않고 브라우저 안에서만 분석됩니다.</p>
+        </div>
+      </section>
+
+      <section class="step-screen loading-screen" id="loadingStep" data-step="loading" hidden>
+        <div class="loading-card">
+          <div class="loading-ring" aria-hidden="true">
+            <span></span>
+          </div>
+          <p class="eyebrow">ANALYZING</p>
+          <h2>AI가 피부톤과 분위기를 분석하고 있어요</h2>
+          <p>색의 온도감, 명도, 채도를 조합해 가장 가까운 퍼스널컬러를 찾는 중입니다.</p>
+        </div>
+      </section>
+
+      <section class="step-screen result-screen" id="resultStep" data-step="result" hidden>
+        <div class="result-toolbar">
+          <button class="ghost-btn" id="retryButton" type="button">다시 진단하기</button>
+          <div class="premium-cta">
+            <button class="premium-btn" id="premiumButton" type="button">Premium</button>
+          </div>
+        </div>
+
+        <section class="result-hero-card">
+          <div>
+            <p class="eyebrow">YOUR COLOR TYPE</p>
+            <h2 id="seasonTitle">여름 쿨톤</h2>
+            <p id="seasonDesc">밝고 부드러운 색상이 잘 어울리는 타입입니다.</p>
+          </div>
+          <div class="score-badge">
+            <strong id="confidenceScore">88%</strong>
+            <span>match</span>
+          </div>
+        </section>
+
+        <section class="result-grid">
+          <article class="result-card palette-card">
+            <div class="section-head">
+              <p class="eyebrow">PALETTE</p>
+              <h3>추천 컬러 팔레트</h3>
+            </div>
+            <div class="palette-grid" id="paletteGrid"></div>
+          </article>
+
+        </section>
+
+        <section class="result-card product-section">
+          <div class="section-head product-head">
+            <div>
+              <p class="eyebrow">BEAUTY PICK</p>
+              <h3>PICK ME 추천 상품</h3>
+            </div>
+            <span class="product-note">카테고리별 5개</span>
+          </div>
+          <div class="product-controls">
+            <div class="product-category-tabs" id="productCategoryTabs" aria-label="화장품 카테고리 선택"></div>
+            <label class="price-slider">
+              <span>가격대</span>
+              <strong id="priceRangeValue">1만원 ~ 10만원</strong>
+              <input id="priceRangeInput" type="range" min="10000" max="100000" step="5000" value="100000">
+            </label>
+          </div>
+          <div class="product-grid" id="productGrid"></div>
+        </section>
+
+        <button class="draping-fab" id="drapingToggleButton" type="button" aria-label="가상 드레이핑 열기">
+          <span class="draping-fab-icon" aria-hidden="true">🎨</span>
+          <span class="draping-fab-label">가상 드레이핑</span>
+        </button>
+
+        <div class="draping-panel-backdrop" id="drapingPanelBackdrop" hidden>
+          <aside class="draping-panel" id="drapingPanel" role="dialog" aria-modal="true" aria-labelledby="drapingPanelTitle" data-component="VirtualDrapingPanel">
+            <button class="modal-close draping-close" id="drapingCloseButton" type="button" aria-label="가상 드레이핑 닫기">×</button>
+            <p class="eyebrow">FREE DRAPING</p>
+            <h2 id="drapingPanelTitle">가상 드레이핑</h2>
+            <p class="draping-copy">추천 컬러와 원하는 색을 사진에 대보며 어울림을 비교해보세요.</p>
+
+            <div class="draping-preview-frame" id="drapePreview" data-component="DrapingPreview">
+              <div class="current-color-strip">
+                <span>현재 적용 색상</span>
+                <strong id="currentDrapeColor">#F2BFD1</strong>
+              </div>
+              <div class="draping-photo-stage" id="drapingPhotoStage">
+                <img class="transparent-person-image" id="resultPhoto" alt="가상 드레이핑 미리보기">
+                <div class="drape-cloth-shape" id="drapeClothShape" aria-hidden="true"></div>
+              </div>
+            </div>
+
+            <div class="transparency-debug">
+              <label class="debug-toggle">
+                <input id="transparencyToggle" type="checkbox">
+                <span>투명 배경 확인</span>
+              </label>
+              <p id="transparencyNotice">사진을 업로드하면 투명 배경 여부를 확인합니다.</p>
+            </div>
+
+            <div class="drape-selected-info">
+              <strong id="drapeSelectedHex">#F2BFD1</strong>
+              <span id="drapeStatusText">추천 팔레트 색상입니다.</span>
+            </div>
+
+            <section class="drape-tool-section" data-component="ColorPalettePicker">
+              <h3>추천 컬러</h3>
+              <div class="drape-chip-list" id="drapeChipList" aria-label="추천 드레이핑 컬러 선택"></div>
+            </section>
+
+            <section class="drape-tool-section" data-component="CustomColorPicker">
+              <h3>직접 선택 컬러</h3>
+              <label class="custom-color-picker">
+                <span class="color-wheel-wrap">
+                  <input id="customColorInput" type="color" value="#f2bfd1" aria-label="직접 색상 선택">
+                </span>
+                <span>
+                  <strong>내가 원하는 색</strong>
+                  <small id="customColorHex">#F2BFD1</small>
+                </span>
+              </label>
+              <div class="recent-color-area">
+                <span>내가 고른 색</span>
+                <div class="recent-color-list" id="recentColorList"></div>
+              </div>
+            </section>
+          </aside>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="modal-backdrop" id="premiumModal" hidden>
+    <section class="premium-modal" role="dialog" aria-modal="true" aria-labelledby="premiumTitle">
+      <button class="modal-close" id="premiumCloseButton" type="button" aria-label="프리미엄 안내 닫기">×</button>
+      <p class="eyebrow">PREMIUM</p>
+      <h2 id="premiumTitle">프리미엄으로 더 정교한 뷰티 추천을 받아보세요</h2>
+      <strong class="premium-price">월 2,900원</strong>
+      <ul class="premium-list">
+        <li>12가지 세부 퍼스널컬러 타입 진단</li>
+        <li>베스트 컬러 / 워스트 컬러 상세 분석</li>
+        <li>상황별 메이크업 추천: 데일리, 데이트, 면접, 증명사진</li>
+        <li>내 기존 화장품이 나에게 어울리는지 분석</li>
+        <li>상의 색상 변경 Beta</li>
+        <li>헤어 컬러 미리보기</li>
+        <li>렌즈, 네일 컬러 추천</li>
+      </ul>
+      <div class="modal-actions">
+        <button class="primary-btn" id="premiumStartButton" type="button">프리미엄 시작하기</button>
+        <button class="ghost-btn" id="premiumLaterButton" type="button">나중에 할게요</button>
+      </div>
+    </section>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <canvas id="analysisCanvas" hidden></canvas>
+  <script src="config.js?v=15"></script>
+  <script src="script.js?v=15"></script>
+</body>
+</html>
